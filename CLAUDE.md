@@ -25,7 +25,7 @@ Read this file first. The "Current status" section says where we are and what co
 
 ### Verified
 
-- Renders after each Design mode step are pixel-identical to baseline `renders\out\20261211-121508-sample_lower_third` (18 PNGs, 3 PSDs). The compare script is in a session scratchpad: copy it into `tools\` if needed.
+- Renders after each Design mode step are pixel-identical to baseline `renders\out\20261211-121508-sample_lower_third` (18 PNGs, 3 PSDs). Compare runs with `tools\compare_renders.py OLD NEW` (run with config `psdPython`).
 - A template with added layers rendered with all layers named in the PSD.
 - The page hides locked fields (checked with Title locked), and the server ignores locked values.
 - Canvas and toolbar take real mouse input; drag, snap and undo were checked with real input.
