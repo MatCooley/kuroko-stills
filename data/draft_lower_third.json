@@ -1,0 +1,34 @@
+{
+  "template": "lower_third_draft",
+  "tokens": "../kuroko_core_tokens/samples/harbour-city-hawks.tokens.json",
+  "items": [
+    {
+      "id": "lt_001",
+      "name": "Jordan Ashby",
+      "title": "Captain · 112 games",
+      "team": "home"
+    },
+    {
+      "id": "lt_002",
+      "name": "Sam Okafor",
+      "title": "Fullback · 48 games",
+      "team": "away"
+    },
+    {
+      "id": "lt_stress",
+      "name": "Maximilian Featherstonehaugh-Worthington",
+      "title": "Interchange · debut season, first start of the year",
+      "team": "home"
+    }
+  ],
+  "teams": {
+    "home": {
+      "logo": "/Game/KurokoStills/Logos/T_Logo_HarbourCityHawks",
+      "primary": "#E8B04B"
+    },
+    "away": {
+      "logo": "/Game/KurokoStills/Logos/T_Logo_BaysideBreakers",
+      "primary": "#2E8B57"
+    }
+  }
+}
