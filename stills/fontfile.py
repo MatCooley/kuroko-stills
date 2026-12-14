@@ -22,6 +22,27 @@ class FontInfo:
     cap_height: int = 0         # height of H (else OS/2 sCapHeight), font units
     glyph_y: dict[int, tuple[int, int]] = field(repr=False, default_factory=dict)  # codepoint -> (yMin, yMax), font units
     outline_error: str = ""     # why glyph heights couldn't be read (glyph_y is then empty)
+    glyph_x: dict[int, tuple[int, int]] = field(repr=False, default_factory=dict)  # codepoint -> (xMin, xMax), font units
+    advance: dict[int, int] = field(repr=False, default_factory=dict)  # codepoint -> advance width, font units
+
+    def ink_x(self, text: str) -> tuple[float, float]:
+        """(left, right) ink extent of the text set without kerning, in em from the pen start. Text3D sets text
+        this way (it ignores the font's kerning), so this predicts its measured width; see
+        docs/experiments/text_width_unreal_vs_browser.md. Fonts without glyf outlines fall back to advances."""
+        pen, left, right = 0, None, None
+        for c in text:
+            cp = ord(c)
+            x = self.glyph_x.get(cp)
+            if x and x != (0, 0):
+                left = pen + x[0] if left is None else min(left, pen + x[0])
+                right = pen + x[1] if right is None else max(right, pen + x[1])
+            elif not self.glyph_x and cp in self.advance:
+                left = pen if left is None else left
+                right = pen + self.advance[cp]
+            pen += self.advance.get(cp, 0)
+        if left is None:
+            return 0.0, 0.0
+        return left / self.units_per_em, right / self.units_per_em
 
     def ink(self, text: str) -> tuple[float, float]:
         """(highest point above the baseline, lowest point below it) of the text's glyphs, in em (from the outlines)."""
@@ -60,10 +81,11 @@ def read(path: str | Path) -> FontInfo:
     cap, = struct.unpack_from(">h", data, off + 88) if os2_version >= 2 else (0,)
     cmap = _cmap(data, tables["cmap"][0])
     upm, = struct.unpack_from(">H", data, tables["head"][0] + 18) if "head" in tables else (1000,)
-    glyph_y, err = {}, ""
+    glyph_y, glyph_x, err = {}, {}, ""
+    advance = _advances(data, tables, cmap)
     try:
         if "glyf" in tables:
-            glyph_y = _glyph_y(data, tables, cmap)
+            glyph_y, glyph_x = _glyph_y(data, tables, cmap)
         elif "CFF " in tables or "CFF2" in tables:
             glyph_y = cff.glyph_y(data, tables["CFF " if "CFF " in tables else "CFF2"][0], cmap)
         else:
@@ -73,11 +95,23 @@ def read(path: str | Path) -> FontInfo:
     if glyph_y.get(ord("H"), (0, 0))[1] > 0:
         cap = glyph_y[ord("H")][1]  # the outline, not OS/2 sCapHeight: some older fonts declare the wrong value
     return FontInfo(str(path), names.get(16) or names.get(1, ""), names.get(17) or names.get(2, ""),
-                    weight, fs_type, set(cmap), upm, cap, glyph_y, err)
+                    weight, fs_type, set(cmap), upm, cap, glyph_y, err, glyph_x, advance)
 
 
-def _glyph_y(data: bytes, tables: dict, cmap: dict[int, int]) -> dict[int, tuple[int, int]]:
-    """yMin/yMax per codepoint from the glyf table (TrueType outlines)."""
+def _advances(data: bytes, tables: dict, cmap: dict[int, int]) -> dict[int, int]:
+    """Advance width per codepoint from hmtx (glyphs past numberOfHMetrics share the last advance)."""
+    if "hhea" not in tables or "hmtx" not in tables:
+        return {}
+    n, = struct.unpack_from(">H", data, tables["hhea"][0] + 34)
+    off = tables["hmtx"][0]
+    out = {}
+    for cp, gid in cmap.items():
+        out[cp], = struct.unpack_from(">H", data, off + 4 * min(gid, n - 1))
+    return out
+
+
+def _glyph_y(data: bytes, tables: dict, cmap: dict[int, int]):
+    """({codepoint: (yMin, yMax)}, {codepoint: (xMin, xMax)}) from the glyf table (TrueType outlines)."""
     if not all(t in tables for t in ("loca", "head", "maxp")):
         raise ValueError("glyf without loca/head/maxp")
     long_loca, = struct.unpack_from(">h", data, tables["head"][0] + 50)
@@ -87,17 +121,17 @@ def _glyph_y(data: bytes, tables: dict, cmap: dict[int, int]) -> dict[int, tuple
     def loc(g):
         v, = struct.unpack_from(fmt, data, loca_off + g * size)
         return v if long_loca else v * 2
-    out = {}
+    out, xs = {}, {}
     for cp, gid in cmap.items():
         if gid >= num_glyphs:
             continue
         start, end = loc(gid), loc(gid + 1)
         if end > start:  # empty glyphs (space) have no outline
-            _, _, y_min, _, y_max = struct.unpack_from(">hhhhh", data, glyf_off + start)
-            out[cp] = (y_min, y_max)
+            _, x_min, y_min, x_max, y_max = struct.unpack_from(">hhhhh", data, glyf_off + start)
+            out[cp], xs[cp] = (y_min, y_max), (x_min, x_max)
         else:
-            out[cp] = (0, 0)
-    return out
+            out[cp], xs[cp] = (0, 0), (0, 0)
+    return out, xs
 
 
 def _names(data: bytes, off: int) -> dict[int, str]:

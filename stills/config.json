@@ -19,6 +19,10 @@
     "Barlow Condensed/700": "/Game/KurokoStills/Fonts/BarlowCondensed_Bold_Font",
     "Barlow Condensed/500": "/Game/KurokoStills/Fonts/BarlowCondensed_Medium_Font"
   },
+  "fontFiles": {
+    "Barlow Condensed/700": "C:/Windows/Fonts/BarlowCondensed-Bold.ttf",
+    "Barlow Condensed/500": "C:/Windows/Fonts/BarlowCondensed-Medium.ttf"
+  },
   "textShrinkFloor": 0.75,
   "broadcastSafe": {
     "lumaMax": 100,

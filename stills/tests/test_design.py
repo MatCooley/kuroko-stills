@@ -5,7 +5,7 @@ from stills import design as D
 from stills import template as TPL
 from stills.tests.test_layout import TOKENS, fake_measure
 
-DOC = TPL.load(TPL.path_for("lower_third"))
+DOC = TPL.load(TPL.path_for("lower_third").parent / "versions" / "lower_third.v1.template.json")  # fixed numbers below are v1's
 
 
 class Owners(unittest.TestCase):

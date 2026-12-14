@@ -9,7 +9,8 @@ from stills import template as T
 from stills.tests.test_layout import TOKENS, fake_measure
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC = T.load(ROOT / "templates/lower_third.template.json")
+# v1: the layout that matches the brand's layout tokens (v2 moved the plate and logo by hand in Design mode)
+DOC = T.load(ROOT / "templates/versions/lower_third.v1.template.json")
 TEAM = {"logo": "/Game/Logo", "primary": "#2E8B57"}
 
 CASES = [

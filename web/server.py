@@ -32,7 +32,10 @@ SERVED_TYPES = {".png": "image/png", ".psd": "image/vnd.adobe.photoshop", ".json
 RC_HOST = "127.0.0.1:30010"
 
 sys.path.insert(0, str(ROOT))
-from stills import template as TPL  # noqa: E402  (pure Python, no Unreal)
+from stills import preview as PV, template as TPL  # noqa: E402  (pure Python, no Unreal)
+
+CONFIG = json.loads((ROOT / "stills" / "config.json").read_text(encoding="utf-8"))
+FONT_TYPES = {".ttf": "font/ttf", ".otf": "font/otf"}
 
 
 def rc_call(function, **params):
@@ -91,7 +94,32 @@ def setup_info():
         "teams": {k: {"primary": v.get("primary"), "logo": v.get("logo")} for k, v in job.get("teams", {}).items()},
         "items": job["items"],
         "limits": {"maxItems": MAX_ITEMS, "maxText": MAX_TEXT},
+        # the preview draws with the render's font files, served by index in /fonts/
+        "fonts": [{"key": k, "url": f"/fonts/{i}"} for i, k in enumerate(CONFIG.get("fontFiles", {}))],
     }
+
+
+def preview(payload):
+    """The still for one row, laid out by the renderer's layout code (stills.preview); nothing is rendered."""
+    base = load_base_job()
+    if not isinstance(payload, dict) or not isinstance(payload.get("item"), dict):
+        return 400, {"ok": False, "error": "send a template and an item"}
+    known = {t["id"]: t for t in list_templates()}
+    template = payload.get("template")
+    if template not in known:
+        return 400, {"ok": False, "error": f"unknown template {template!r}"}
+    fields = [f["field"] for f in known[template]["fields"]]
+    it = payload["item"]
+    item = {f: str(it.get(f, ""))[:MAX_TEXT] for f in ("name", "title") if f in fields}
+    item.update({f: base["items"][0][f] for f in ("name", "title") if f not in fields and f in base["items"][0]})
+    team_key = it.get("team", "") if "team" in fields else base["items"][0].get("team", "")
+    teams = base.get("teams", {})
+    if team_key and team_key not in teams:
+        return 400, {"ok": False, "error": f"unknown team {team_key!r}"}
+    doc = TPL.load(TPL.path_for(template))
+    tokens = json.loads((BASE_JOB.parent / base["tokens"]).resolve().read_text(encoding="utf-8-sig"))
+    scene = PV.build(doc, tokens, item, teams.get(team_key, {}), CONFIG["fontFiles"], CONFIG.get("textShrinkFloor", 0.75))
+    return 200, {"ok": True, **scene}
 
 
 def check_items(items, teams, fields=("name", "title", "team")):
@@ -212,6 +240,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(*job_status(job_id))
             if path.startswith("/out/"):
                 return self._serve_out(path[len("/out/"):])
+            if path.startswith("/fonts/"):
+                files = list(CONFIG.get("fontFiles", {}).values())
+                i = path[len("/fonts/"):]
+                if i.isdigit() and int(i) < len(files) and Path(files[int(i)]).suffix.lower() in FONT_TYPES:
+                    f = Path(files[int(i)])
+                    return self._send(200, f.read_bytes(), FONT_TYPES[f.suffix.lower()])
+            if path.startswith("/logos/"):
+                name = path[len("/logos/"):]
+                f = PV.LOGOS / name
+                if re.match(r"^[A-Za-z0-9_-]{1,80}\.png$", name) and f.is_file():
+                    return self._send(200, f.read_bytes(), "image/png")
         except Exception as e:  # keep the server up; report the problem to the page
             return self._send(500, {"ok": False, "error": f"server error: {e}"})
         self._send(404, {"ok": False, "error": "not found"})
@@ -222,14 +261,15 @@ class Handler(BaseHTTPRequestHandler):
         # JSON-only POSTs force a CORS preflight from other sites, which this server never answers.
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._send(415, {"ok": False, "error": "send JSON"})
-        if urllib.parse.urlsplit(self.path).path != "/api/render":
+        route = urllib.parse.urlsplit(self.path).path
+        if route not in ("/api/render", "/api/preview"):
             return self._send(404, {"ok": False, "error": "not found"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n > 64_000:
                 return self._send(413, {"ok": False, "error": "request too large"})
             payload = json.loads(self.rfile.read(n) or b"{}")
-            return self._send(*start_render(payload))
+            return self._send(*(preview(payload) if route == "/api/preview" else start_render(payload)))
         except UnicodeDecodeError:
             return self._send(400, {"ok": False, "error": "send text as UTF-8"})
         except json.JSONDecodeError:
@@ -250,7 +290,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, target.read_bytes(), ctype, extra)
 
     def log_message(self, fmt, *args):
-        if "/api/status" not in self.path:  # polling every 2 s would drown the log
+        if "/api/status" not in self.path and "/api/preview" not in self.path:  # polling every 2 s would drown the log
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
 
 

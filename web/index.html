@@ -37,6 +37,12 @@
   .picker { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
   .picker select { min-width: 220px; }
   .picker .note { margin: 0; }
+  .pv { position: relative; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .pv svg { display: block; width: 100%; height: auto; }
+  .pv text { font-kerning: none; font-feature-settings: "kern" 0; white-space: pre; }
+  .pvline { display: flex; gap: 10px; align-items: baseline; font-size: 12px; color: var(--dim); margin-bottom: 14px; min-height: 16px; }
+  .pvline .ok { color: #7fd1a8; } .pvline .warn { color: #f3c46b; } .pvline .bad { color: #ff9b94; }
+  tr.active td { background: rgba(120, 170, 255, .07); }
   .actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
   .actions .grow { flex: 1; }
   .banner { margin-top: 14px; padding: 10px 12px; border-radius: 4px; border: 1px solid; display: none; white-space: pre-wrap; }
@@ -89,6 +95,8 @@
 <main>
   <section>
     <h2>Items</h2>
+    <div class="pv checker"><svg id="pv" viewBox="0 0 1920 1080" role="img" aria-label="Preview of the selected item"></svg></div>
+    <div class="pvline"><span id="pvWhich"></span><span id="pvChecks"></span></div>
     <div class="picker">
       <label for="template">Template</label>
       <select id="template"></select>
@@ -172,10 +180,13 @@ function addRow(it = {}) {
   for (const [k, t] of Object.entries(setup.teams)) team.append(el("option", { value: k, text: k }));
   team.value = it.team || "";
   const del = el("button", { class: "x", type: "button", title: "Remove item", "aria-label": "Remove item", text: "✕" });
-  del.addEventListener("click", () => { if ($("rows").children.length > 1) tr.remove(); });
+  del.addEventListener("click", () => { if ($("rows").children.length > 1) { tr.remove(); if (activeRow === tr) setActive(null); } });
   // Only the fields the template leaves open to producers; the rest are the designer's.
   const cells = fields().map(f => f.field === "team" ? el("td", { class: "team" }, team) : mk(f.field, f.label));
   tr.append(el("td", { class: "id" }, id), ...cells, el("td", {}, del));
+  tr.addEventListener("focusin", () => { if (activeRow !== tr) setActive(tr); });
+  tr.addEventListener("input", schedulePreview);
+  tr.addEventListener("change", schedulePreview);
   $("rows").append(tr);
 }
 
@@ -190,6 +201,60 @@ function readRows() {
 }
 
 function resetRows() { typed.clear(); showTemplate(setup.items); }
+
+// ---- live preview ----
+// The server lays the row out with the renderer's own layout code and font measurements (stills.preview);
+// this only draws the result. Text is set without kerning, as Unreal's Text3D sets it.
+const SVG = "http://www.w3.org/2000/svg";
+const fontFamily = {};
+let activeRow = null, pvTimer = null, pvSeq = 0;
+function sv(tag, attrs) { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; }
+async function loadFonts() {
+  await Promise.all(setup.fonts.map(async (f, i) => {
+    const fam = "KurokoStillsFont" + "ABCDEFGHIJ"[i], face = new FontFace(fam, `url(${f.url})`);
+    document.fonts.add(await face.load());
+    fontFamily[f.key] = fam;
+  }));
+}
+function setActive(tr) {
+  if (activeRow) activeRow.classList.remove("active");
+  activeRow = tr; if (tr) tr.classList.add("active");
+  schedulePreview();
+}
+function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(preview, 120); }
+async function preview() {
+  if (!activeRow || !activeRow.isConnected) activeRow = $("rows").firstElementChild;
+  if (!activeRow) { $("pv").replaceChildren(); return; }
+  activeRow.classList.add("active");
+  const it = readRows()[[...$("rows").children].indexOf(activeRow)];
+  const seq = ++pvSeq;
+  const r = await api("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: $("template").value, item: it }) });
+  if (seq !== pvSeq) return;  // a newer keystroke's preview is on its way
+  $("pvWhich").textContent = `Preview · ${it.id}`;
+  if (!r.ok) { $("pvChecks").className = "bad"; $("pvChecks").textContent = r.error; return; }
+  const svg = $("pv");
+  svg.setAttribute("viewBox", `0 0 ${r.canvas[0]} ${r.canvas[1]}`);
+  const [sx, sy, sw, sh] = r.safe;
+  const kids = [sv("rect", { x: sx, y: sy, width: sw, height: sh, fill: "none", stroke: "#ffffff", "stroke-opacity": .35, "stroke-dasharray": "12 10", "stroke-width": 2 })];
+  for (const l of r.layers) {
+    const [x, y, w, h] = l.rect;
+    if (l.text) {
+      const t = l.text, a = { x: t.x, y: t.baseline, "font-family": fontFamily[t.font] || "sans-serif", "font-size": t.emPx, fill: l.fill || "#fff" };
+      if (t.squeeze !== 1) a.transform = `translate(${t.x} 0) scale(${t.squeeze} 1) translate(${-t.x} 0)`;
+      const n = sv("text", a); n.textContent = t.text; kids.push(n);
+    } else if (l.type === "image") {
+      kids.push(l.logo ? sv("image", { href: "/logos/" + l.logo, x, y, width: w, height: h, preserveAspectRatio: "xMidYMid meet" })
+                       : sv("rect", { x, y, width: w, height: h, fill: "none", stroke: "#888", "stroke-dasharray": "6 6" }));
+    } else {
+      kids.push(sv("rect", { x, y, width: w, height: h, rx: l.radius || 0, fill: l.fill || "none" }));
+    }
+  }
+  svg.replaceChildren(...kids);
+  const msgs = [...r.problems.map(m => ["bad", m]), ...(!r.textFits ? [["bad", "text doesn't fit"]] : []),
+                ...(!r.insideTitleSafe ? [["bad", "outside title-safe"]] : []), ...r.notes.map(m => ["warn", m])];
+  $("pvChecks").className = msgs.length ? msgs[0][0] : "ok";
+  $("pvChecks").textContent = msgs.length ? msgs.map(m => m[1]).join(" · ") : "✓ fits, inside title-safe";
+}
 
 // ---- template picker ----
 // Each template decides which fields producers fill in; values typed for a field stay with the row
@@ -208,6 +273,7 @@ function showTemplate(items) {
   $("lockedNote").textContent = locked.length ? `Set by the template: ${locked.join(", ")}` : "";
   $("rows").replaceChildren();
   items.forEach(it => addRow(typed.get(it.id) || it));
+  activeRow = null; schedulePreview();
 }
 
 // ---- brand panel ----
@@ -312,6 +378,7 @@ function showJob(rec) {
   $("template").value = setup.templates.some(t => t.id === setup.template) ? setup.template : (setup.templates[0] || {}).id;
   $("template").addEventListener("change", () => showTemplate(readRows()));
   renderBrand();
+  await loadFonts().catch(e => banner("Preview fonts didn't load: " + e));
   showTemplate(setup.items);
   $("addRow").addEventListener("click", () => { if ($("rows").children.length < setup.limits.maxItems) addRow(); });
   $("resetRows").addEventListener("click", resetRows);
