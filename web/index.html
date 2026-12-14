@@ -23,7 +23,9 @@
   td { padding: 4px 6px; vertical-align: top; }
   input, select { width: 100%; background: #111416; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; font: inherit; }
   input:focus, select:focus, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-  td.id input { width: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  td.id { width: 70px; padding-top: 11px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--dim); }
+  details.rules summary { cursor: pointer; color: var(--dim); font-size: 12px; margin: 14px 0 8px; }
+  .lead { margin: 0 0 12px; color: var(--dim); font-size: 13px; line-height: 1.45; }
   td.team select { width: 120px; }
   .count { font-size: 11px; color: var(--dim); text-align: right; }
   button { background: #2a3036; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; font: inherit; cursor: pointer; }
@@ -107,8 +109,13 @@
 
   <section class="brand">
     <h2>Brand</h2>
-    <dl id="tokens"></dl>
-    <div class="note">Locked tokens can't change. Open tokens list the options the style guide allows; this page renders each token's set value (picking an option per job comes later).</div>
+    <p class="lead">Colours, fonts and layout come from the brand and the template. You only fill in the fields on the left; each still is checked before it's made.</p>
+    <dl id="teams"></dl>
+    <details class="rules">
+      <summary>Brand rules (for designers)</summary>
+      <dl id="tokens"></dl>
+      <div class="note">Locked tokens can't change. Open tokens list the options the style guide allows; this page renders each token's set value (picking an option per job comes later).</div>
+    </details>
   </section>
 
   <section id="results" hidden>
@@ -148,8 +155,11 @@ async function api(path, opts) {
 // ---- items form ----
 function addRow(it = {}) {
   const tr = el("tr");
-  const nextId = () => { let n = $("rows").children.length + 1, id; do { id = "lt_" + String(n++).padStart(3, "0"); } while ([...document.querySelectorAll("td.id input")].some(i => i.value === id)); return id; };
-  const id = el("input", { "aria-label": "Item ID", maxlength: "40", value: it.id || nextId() });
+  // Producers don't name files: each row gets the next free lt_NNN, shown for reference only.
+  const taken = id => [...$("rows").children].some(r => r.dataset.id === id);
+  const nextId = () => { let n = $("rows").children.length + 1, id; do { id = "lt_" + String(n++).padStart(3, "0"); } while (taken(id)); return id; };
+  tr.dataset.id = it.id && !taken(it.id) ? it.id : nextId();
+  const id = el("span", { title: "File name for this still", text: tr.dataset.id });
   const mk = (field, label) => {
     const inp = el("input", { "aria-label": label, "data-field": field, maxlength: String(setup.limits.maxText), value: it[field] || "" });
     const c = el("div", { class: "count" });
@@ -171,7 +181,7 @@ function addRow(it = {}) {
 
 function readRows() {
   return [...$("rows").children].map(tr => {
-    const it = { id: tr.querySelector("td.id input").value.trim() };
+    const it = { id: tr.dataset.id };
     for (const inp of tr.querySelectorAll("td:not(.id) input")) it[inp.dataset.field] = inp.value;
     const team = tr.querySelector("td.team select");
     if (team) it.team = team.value;
@@ -192,7 +202,7 @@ function showTemplate(items) {
   const t = template();
   $("templateName").textContent = t.name;
   document.title = "Kuroko Stills · " + t.name;
-  $("headRow").replaceChildren(el("th", { text: "ID" }), ...t.fields.map(f => el("th", { text: f.label })), el("th"));
+  $("headRow").replaceChildren(el("th", { text: "File" }), ...t.fields.map(f => el("th", { text: f.label })), el("th"));
   const shown = new Set(t.fields.map(f => f.field));
   const locked = ["name", "title", "team"].filter(f => !shown.has(f));
   $("lockedNote").textContent = locked.length ? `Set by the template: ${locked.join(", ")}` : "";
@@ -228,11 +238,11 @@ function renderBrand() {
     }
     dl.append(el("div", { class: "tok", title: t.description || "" }, head, opts));
   }
-  const teams = el("div", { class: "tok" }, el("div", { class: "k" }, el("span", { text: "teams (this job)" })));
+  const teams = el("div", { class: "tok" }, el("div", { class: "k" }, el("span", { text: "Teams" })));
   const o = el("div", { class: "opts" });
-  for (const [k, t] of Object.entries(setup.teams)) o.append(el("span", { class: "chip", title: t.logo || "" }, swatch(t.primary), `${k} ${t.primary || ""}`));
+  for (const [k, t] of Object.entries(setup.teams)) o.append(el("span", { class: "chip", title: t.logo || "" }, swatch(t.primary), k));
   teams.append(o);
-  dl.prepend(teams);
+  $("teams").replaceChildren(teams);
 }
 
 // ---- render + progress ----

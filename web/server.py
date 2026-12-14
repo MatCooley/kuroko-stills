@@ -230,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(413, {"ok": False, "error": "request too large"})
             payload = json.loads(self.rfile.read(n) or b"{}")
             return self._send(*start_render(payload))
+        except UnicodeDecodeError:
+            return self._send(400, {"ok": False, "error": "send text as UTF-8"})
         except json.JSONDecodeError:
             return self._send(400, {"ok": False, "error": "bad JSON"})
         except Exception as e:

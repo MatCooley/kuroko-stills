@@ -48,10 +48,10 @@ Tasks 1 and 2, typed into the page with real clicks and keys, in one render.
 - **Accented name** (`Nguyễn Thị Ánh`, sent through the page's API): rendered fine, with the text moved down 4 px so the accents clear the top.
 - **Not tested:** a person's speed and understanding, and opening the PSD in Photoshop.
 
-### Things a producer may trip on (seen in the dry run, not yet changed)
+### Things a producer may trip on (seen in the dry run)
 
-- **The Item ID column** (`lt_001`): it's filled in automatically, but a producer may think it needs editing. It also becomes the file name.
-- **The Brand panel shows raw token names** (`color.accent`, `motion.in`, "options", "locked"). That's useful for designers, noise for producers.
-- **No preview before Render:** the producer only sees the still after rendering (about 15 s per item).
+- **The Item ID column** (`lt_001`): it was an editable box a producer might think needed filling in. **Fixed 2026-12-14:** now a read-only "File" column, numbered automatically and kept unique.
+- **The Brand panel showed raw token names** (`color.accent`, `motion.in`). **Fixed 2026-12-14:** producers see one line saying the brand sets the look, plus the team swatches; the token list is folded under "Brand rules (for designers)".
+- **No preview before Render:** the producer only sees the still after rendering (about 15 s per item). Left as is: an HTML imitation of the still could disagree with the real render, and a true browser preview is the planned Preview app.
 - **The v2 layout puts the logo well above the plate.** A producer may report that as wrong. It's the design, not a fault.
-- **Server robustness:** a request body that isn't UTF-8 gets "server error" instead of a clear message. Browsers always send UTF-8, so producers won't see it.
+- **Server robustness:** a request body that wasn't UTF-8 got "server error". **Fixed 2026-12-14:** now "send text as UTF-8". Browsers always send UTF-8, so producers wouldn't see it.
