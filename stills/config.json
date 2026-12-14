@@ -1,0 +1,34 @@
+{
+  "unrealProject": "U:/Kuroko_Stills_UE59/Kuroko_Stills.uproject",
+  "level": "/Game/KurokoStills/L_KurokoStills",
+  "sequence": "/Game/KurokoStills/LS_Still",
+  "renderPreset": "/Game/KurokoStills/MRQ_Still",
+  "templates": {
+    "lower_third": {
+      "actorTag": "KurokoTemplate.lower_third",
+      "materials": {
+        "plate": "/Game/KurokoStills/Templates/MI_LT_Plate",
+        "accent": "/Game/KurokoStills/Templates/MI_LT_Accent",
+        "logo": "/Game/KurokoStills/Templates/MI_LT_Logo",
+        "name": "/Game/KurokoStills/Templates/MI_LT_Name",
+        "title": "/Game/KurokoStills/Templates/MI_LT_Title"
+      }
+    }
+  },
+  "fonts": {
+    "Barlow Condensed/700": "/Game/KurokoStills/Fonts/BarlowCondensed_Bold_Font",
+    "Barlow Condensed/500": "/Game/KurokoStills/Fonts/BarlowCondensed_Medium_Font"
+  },
+  "textShrinkFloor": 0.75,
+  "broadcastSafe": {
+    "lumaMax": 100,
+    "compositeMax": 110,
+    "compositeMin": -7.5,
+    "textContrastMin": 4.5,
+    "logoBadPixelPctMax": 0.5
+  },
+  "jobRoot": "data",
+  "outputRoot": "renders/out",
+  "psdPython": "C:/Users/coole/AppData/Local/Microsoft/WindowsApps/python.exe",
+  "renderer": "scene"
+}

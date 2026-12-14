@@ -1,0 +1,27 @@
+# Render output: regenerated from code + data, and large (~870 MB already)
+renders/
+
+# Jobs submitted from the producer web page (runtime output, one file per submit)
+data/web_*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Editors and OS
+.vs/
+.vscode/
+*.log
+Thumbs.db
+desktop.ini
+
+# Local Claude Code settings (per machine)
+.claude/settings.local.json
+
+# Secrets, if any ever appear
+.env
+*.pem
+*.key

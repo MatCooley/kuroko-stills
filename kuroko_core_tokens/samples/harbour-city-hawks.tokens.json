@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/style-tokens.v0.schema.json",
+  "schemaVersion": "0.1.0",
+  "styleGuide": {
+    "id": "harbour-city-hawks",
+    "name": "Harbour City Hawks (sample brand, made up)",
+    "version": 2,
+    "approvedBy": "sample-designer",
+    "approvedOn": "2026-12-10"
+  },
+  "raster": { "width": 1920, "height": 1080 },
+  "sourceStills": ["hch_l3_ref_01.png", "hch_strap_ref_02.png"],
+  "fonts": {
+    "licensed": [
+      { "family": "Barlow Condensed", "weights": [500, 700], "licence": "SIL OFL 1.1" }
+    ]
+  },
+  "tokens": {
+    "color.primary":      { "type": "color", "value": "#0B2A3C", "locked": true,  "source": "designer",
+                            "description": "Plate fill" },
+    "color.secondary":    { "type": "color", "value": "#1F6F8B", "locked": true,  "source": "designer" },
+    "color.accent":       { "type": "color", "value": "#E8B04B", "locked": false, "source": "extracted",
+                            "options": ["#E8B04B", "#EB5E28", "#E6E6E6"],
+                            "description": "Accent bar; a team's primary colour overrides it when the item names a team" },
+    "color.textOnPlate":  { "type": "color", "value": "#F2F2F2", "locked": true,  "source": "designer",
+                            "description": "NAME text" },
+    "color.subTextOnPlate": { "type": "color", "value": "#A9C1CE", "locked": true, "source": "designer",
+                            "description": "TITLE text" },
+
+    "type.name":          { "type": "typography", "locked": true, "source": "designer",
+                            "value": { "family": "Barlow Condensed", "weight": 700, "sizePx": 64, "tracking": 0, "case": "upper" } },
+    "type.title":         { "type": "typography", "locked": false, "source": "designer",
+                            "value": { "family": "Barlow Condensed", "weight": 500, "sizePx": 34, "tracking": 0, "case": "none" },
+                            "options": [
+                              { "family": "Barlow Condensed", "weight": 500, "sizePx": 34, "tracking": 0, "case": "none" },
+                              { "family": "Barlow Condensed", "weight": 500, "sizePx": 30, "tracking": 0, "case": "upper" }
+                            ] },
+
+    "shape.cornerRadius": { "type": "dimension", "value": 4, "unit": "px@1080", "locked": false, "source": "extracted",
+                            "options": [0, 4, 12] },
+    "shape.accentBar":    { "type": "choice", "value": "thin-rule", "locked": false, "source": "designer",
+                            "options": ["thin-rule", "solid-plate", "none"],
+                            "description": "thin-rule: bar along the plate's top edge. solid-plate: block at the plate's left edge" },
+    "shape.accentThickness": { "type": "dimension", "value": 6, "unit": "px@1080", "locked": true, "source": "designer" },
+
+    "layout.lowerThird.x":        { "type": "dimension", "value": 192, "unit": "px@1080", "locked": true, "source": "designer",
+                                    "description": "Left edge of the logo (the graphic's left edge)" },
+    "layout.lowerThird.y":        { "type": "dimension", "value": 828, "unit": "px@1080", "locked": true, "source": "designer",
+                                    "description": "Top edge of the plate" },
+    "layout.lowerThird.height":   { "type": "dimension", "value": 140, "unit": "px@1080", "locked": true, "source": "designer" },
+    "layout.lowerThird.maxWidth": { "type": "dimension", "value": 1100, "unit": "px@1080", "locked": true, "source": "designer",
+                                    "description": "Widest the plate may grow; text shrinks to fit inside it" },
+    "layout.lowerThird.minWidth": { "type": "dimension", "value": 560, "unit": "px@1080", "locked": true, "source": "designer" },
+    "layout.lowerThird.padding":  { "type": "dimension", "value": 32, "unit": "px@1080", "locked": true, "source": "designer" },
+    "layout.lowerThird.logoSize": { "type": "dimension", "value": 140, "unit": "px@1080", "locked": true, "source": "designer" },
+    "layout.lowerThird.logoGap":  { "type": "dimension", "value": 12, "unit": "px@1080", "locked": true, "source": "designer" },
+    "layout.safeArea":    { "type": "safeArea", "value": { "titleSafe": 0.9, "actionSafe": 0.93 }, "locked": true, "source": "default" },
+
+    "motion.in":          { "type": "motion", "value": { "preset": "wipe-left", "durationFrames": 12 }, "locked": false, "source": "default",
+                            "options": ["wipe-left", "fade", "push-up"] }
+  }
+}
