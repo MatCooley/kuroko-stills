@@ -1,0 +1,81 @@
+{
+  "schema": "kuroko.template/0",
+  "id": "lower_third",
+  "name": "Lower third",
+  "version": 1,
+  "tokens": "../kuroko_core_tokens/samples/harbour-city-hawks.tokens.json",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "layers": [
+    {
+      "id": "plate",
+      "name": "Plate",
+      "type": "shape",
+      "rect": {
+        "x": 344,
+        "y": 828,
+        "h": 140
+      },
+      "padding": 32,
+      "autoWidth": {
+        "min": 560,
+        "max": 1100
+      },
+      "fill": "color.primary",
+      "cornerRadius": "shape.cornerRadius"
+    },
+    {
+      "id": "accent",
+      "name": "Accent",
+      "type": "accentBar",
+      "host": "plate",
+      "style": "shape.accentBar",
+      "thickness": "shape.accentThickness",
+      "fill": [
+        "team.primary",
+        "color.accent"
+      ]
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "type": "image",
+      "rect": {
+        "x": 192,
+        "y": 828.0,
+        "w": 140,
+        "h": 140
+      },
+      "source": "team.logo"
+    },
+    {
+      "id": "name",
+      "name": "Name",
+      "type": "text",
+      "text": "{name}",
+      "font": "type.name",
+      "color": "color.textOnPlate"
+    },
+    {
+      "id": "title",
+      "name": "Title",
+      "type": "text",
+      "text": "{title}",
+      "font": "type.title",
+      "color": "color.subTextOnPlate"
+    }
+  ],
+  "textBlocks": [
+    {
+      "host": "plate",
+      "lines": [
+        "name",
+        "title"
+      ],
+      "gapRatio": 0.22,
+      "inkMargin": 4
+    }
+  ]
+}
