@@ -5,6 +5,7 @@ Read this file first. The "Current status" section says where we are and what co
 ## Current status (2026-12-10)
 
 - **Workspace:** `U:\Kuroko_Stills` holds the Stills code; work from a session opened there. Its `.mcp.json` points at the Unreal MCP (`unreal-mcp`, 5.9.0, port 8000), which answered a test connection on 2026-12-10.
+- **Git:** `U:\Kuroko_Stills` is a local git repo (branch `main`, no remote yet). Commit at each working step. `renders\` and the producer page's `data\web_*.json` job files are ignored.
 - **Next step: the rendering check.** Confirm the MCP tools load (`list_toolsets`, then `AgentSkillToolset.ListSkills`). Then use Python to render one frame with Movie Render Queue to a PNG with alpha, using a bare text actor on a transparent background. Also render separate element passes, to prove the layered PSD is possible. Report what worked and what didn't before building more.
 - **Ask Mat first:** he hasn't yet approved editor changes in the Unreal project (a test level and a render preset). Get his go, and save the project before and after.
 - **Done:** style token schema v0, validator, tests and a made-up sample brand, in `kuroko_core_tokens\`.
@@ -19,7 +20,8 @@ Read this file first. The "Current status" section says where we are and what co
 
 ## Who and what
 
-- I'm Mat, Head of Technical Ops and Studio Workflow at Fox Sports. I work with Unreal Engine for broadcast, Vizrt (Trio, Pilot, Piero) and studio automation.
+- I'm Mat. I work in broadcast technical operations: Unreal Engine for broadcast, Vizrt (Trio, Pilot, Piero) and studio automation.
+- **Kuroko is a personal project**, not part of my job or any employer's work. Don't use employer branding, style guides or assets; sample brands are made up.
 - My mate Matt built **Kuroko · Show Control +**, a UE 5.7 editor plugin that runs an LED volume / video wall: modules, a Data Hub, DATA templates (EXECUTE / UPDATE / CONTINUE / OUT), a PIN-protected companion web page, an HTTP API, a show log and as-run export.
 - Goal: grow this into a **suite of UE broadcast graphics apps on one shared core** (Kuroko Core), using an open-core model: free local tools, paid hosted services.
 
@@ -69,7 +71,7 @@ Out of scope for phase 1: live playout, web preview, AI style extraction, paid s
 
 ## Open before going commercial
 
-- Who owns Kuroko and any work built at Fox Sports (legal advice needed).
+- Ownership between Mat and Matt (who built Kuroko · Show Control +), and a licence for the open-core split (what's free and open, what's paid).
 - UE EULA and Fab terms for a commercial suite.
 - Copying the look of Vizrt Trio or Pilot (trade dress, vendor EULAs): follow the operator workflow rather than cloning the interface.
 - The ArtCraft facts in `artcraft_business_model_and_broadcast_architecture_discussion.md` are unchecked (they come from another AI chat): verify them before citing them in the business case.
