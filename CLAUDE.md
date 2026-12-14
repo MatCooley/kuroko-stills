@@ -5,7 +5,7 @@ Read this file first. The "Current status" section says where we are and what co
 ## Current status (2026-12-14)
 
 - **Workspace:** `U:\Kuroko_Stills` holds the Stills code; work from a session opened there. `.mcp.json` points at the Unreal MCP (`unreal-mcp`, port 8000). Unreal project: `U:\Kuroko_Stills_UE59\Kuroko_Stills.uproject`, level `/Game/KurokoStills/L_KurokoStills`.
-- **Git:** local repo, branch `main`, no remote. Commit at each working step. `renders\` and `data\web_*.json` are ignored.
+- **Git:** branch `main`, remote `origin` = https://github.com/MatCooley/kuroko-stills (private). Commit at each working step and push after each commit. If a push fails, stop and tell Mat: no force-push, no rewriting pushed history. `renders\` and `data\web_*.json` are ignored.
 - **Phase 1 is built, and Design mode on top of it.** Phase 1 gate (a producer, unaided) not yet tested.
 
 ### What's built and working
