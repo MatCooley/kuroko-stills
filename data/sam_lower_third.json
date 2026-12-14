@@ -1,0 +1,22 @@
+{
+  "template": "Sam",
+  "tokens": "../kuroko_core_tokens/samples/harbour-city-hawks.tokens.json",
+  "items": [
+    {
+      "id": "lt_002",
+      "name": "Sam Okafor",
+      "title": "Fullback · 48 games",
+      "team": "away"
+    }
+  ],
+  "teams": {
+    "home": {
+      "logo": "/Game/KurokoStills/Logos/T_Logo_HarbourCityHawks",
+      "primary": "#E8B04B"
+    },
+    "away": {
+      "logo": "/Game/KurokoStills/Logos/T_Logo_BaysideBreakers",
+      "primary": "#2E8B57"
+    }
+  }
+}
