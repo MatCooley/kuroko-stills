@@ -1,0 +1,81 @@
+{
+  "canvas": {
+    "height": 1080,
+    "width": 1920
+  },
+  "id": "Sam",
+  "layers": [
+    {
+      "autoWidth": {
+        "max": 1394.0,
+        "min": 1394.0
+      },
+      "cornerRadius": "shape.cornerRadius",
+      "fill": "color.primary",
+      "id": "plate",
+      "name": "Text 1",
+      "padding": 32,
+      "rect": {
+        "h": 176.0,
+        "x": 354.0,
+        "y": 779.0
+      },
+      "type": "shape"
+    },
+    {
+      "fill": [
+        "team.primary",
+        "color.accent"
+      ],
+      "host": "plate",
+      "id": "accent",
+      "name": "Accent",
+      "style": "shape.accentBar",
+      "thickness": "shape.accentThickness",
+      "type": "accentBar"
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "rect": {
+        "h": 167.0,
+        "w": 156.0,
+        "x": 183.0,
+        "y": 779.0
+      },
+      "source": "team.logo",
+      "type": "image"
+    },
+    {
+      "color": "color.textOnPlate",
+      "font": "type.name",
+      "id": "name",
+      "name": "Name",
+      "text": "{name}",
+      "type": "text"
+    },
+    {
+      "color": "color.subTextOnPlate",
+      "font": "type.title",
+      "id": "title",
+      "name": "Title",
+      "text": "{title}",
+      "type": "text"
+    }
+  ],
+  "name": "Lower third",
+  "schema": "kuroko.template/0",
+  "textBlocks": [
+    {
+      "gapRatio": 0.22,
+      "host": "plate",
+      "inkMargin": 4,
+      "lines": [
+        "name",
+        "title"
+      ]
+    }
+  ],
+  "tokens": "../kuroko_core_tokens/samples/harbour-city-hawks.tokens.json",
+  "version": 9
+}

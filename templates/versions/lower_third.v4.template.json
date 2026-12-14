@@ -1,0 +1,124 @@
+{
+  "canvas": {
+    "height": 1080,
+    "width": 1920
+  },
+  "id": "lower_third",
+  "layers": [
+    {
+      "autoWidth": {
+        "max": 1394.0,
+        "min": 1394.0
+      },
+      "cornerRadius": "shape.cornerRadius",
+      "fill": "color.primary",
+      "id": "plate",
+      "name": "Text 1",
+      "padding": 32,
+      "rect": {
+        "h": 176.0,
+        "x": 354.0,
+        "y": 779.0
+      },
+      "type": "shape"
+    },
+    {
+      "fill": [
+        "team.primary",
+        "color.accent"
+      ],
+      "host": "plate",
+      "id": "accent",
+      "name": "Accent",
+      "style": "shape.accentBar",
+      "thickness": "shape.accentThickness",
+      "type": "accentBar"
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "rect": {
+        "h": 167.0,
+        "w": 156.0,
+        "x": 183.0,
+        "y": 779.0
+      },
+      "source": "team.logo",
+      "type": "image"
+    },
+    {
+      "id": "text_1",
+      "name": "Text 1",
+      "type": "text",
+      "rect": {
+        "x": 654.0,
+        "y": 540.0,
+        "w": 600.0,
+        "h": 80.0
+      },
+      "text": "{title}",
+      "font": "type.title",
+      "color": "color.accent",
+      "align": "center",
+      "sizePx": 34.0,
+      "case": "upper"
+    },
+    {
+      "id": "shape_2",
+      "name": "Shape 2",
+      "type": "shape",
+      "rect": {
+        "x": 1227.0,
+        "y": 213.0,
+        "w": 367.0,
+        "h": 84.0
+      },
+      "fill": "color.secondary",
+      "cornerRadius": "shape.cornerRadius"
+    },
+    {
+      "color": "color.textOnPlate",
+      "font": "type.name",
+      "id": "name",
+      "name": "Name",
+      "text": "{name}",
+      "type": "text"
+    },
+    {
+      "id": "shape_1",
+      "name": "Shape 1",
+      "type": "shape",
+      "rect": {
+        "x": 320.0,
+        "y": 235.0,
+        "w": 796.0,
+        "h": 125.0
+      },
+      "fill": "color.secondary",
+      "cornerRadius": "shape.cornerRadius"
+    },
+    {
+      "color": "color.subTextOnPlate",
+      "font": "type.title",
+      "id": "title",
+      "name": "Title",
+      "text": "{title}",
+      "type": "text"
+    }
+  ],
+  "name": "Lower third",
+  "schema": "kuroko.template/0",
+  "textBlocks": [
+    {
+      "gapRatio": 0.22,
+      "host": "plate",
+      "inkMargin": 4,
+      "lines": [
+        "name",
+        "title"
+      ]
+    }
+  ],
+  "tokens": "../kuroko_core_tokens/samples/harbour-city-hawks.tokens.json",
+  "version": 4
+}
