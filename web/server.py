@@ -54,9 +54,29 @@ def load_base_job():
     return json.loads(BASE_JOB.read_text(encoding="utf-8-sig"))
 
 
-def producer_fields(job):
+TEMPLATES = ROOT / "templates"
+
+
+def producer_fields(template):
     """Fields the template lets producers fill in; locked ones keep the sample job's value."""
-    return TPL.producer_fields(TPL.load(TPL.path_for(job["template"])))
+    return TPL.producer_fields(TPL.load(TPL.path_for(template)))
+
+
+def list_templates():
+    """Saved templates (templates/*.template.json, not the kept versions), each with its producer fields.
+    A file that doesn't load is left out rather than breaking the page."""
+    out = []
+    for f in sorted(TEMPLATES.glob("*.template.json")):
+        tid = f.name[: -len(".template.json")]
+        if not ID_RE.match(tid):
+            continue
+        try:
+            doc = TPL.load(f)
+            out.append({"id": tid, "name": doc.get("name", tid), "version": doc.get("version", 1),
+                        "fields": TPL.producer_fields(doc)})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return out
 
 
 def setup_info():
@@ -67,7 +87,7 @@ def setup_info():
         "fonts": tokens.get("fonts", {}),
         "tokens": tokens["tokens"],
         "template": job["template"],
-        "fields": producer_fields(job),
+        "templates": list_templates(),
         "teams": {k: {"primary": v.get("primary"), "logo": v.get("logo")} for k, v in job.get("teams", {}).items()},
         "items": job["items"],
         "limits": {"maxItems": MAX_ITEMS, "maxText": MAX_TEXT},
@@ -102,14 +122,18 @@ def check_items(items, teams, fields=("name", "title", "team")):
 def start_render(payload):
     base = load_base_job()
     items = payload.get("items") if isinstance(payload, dict) else None
-    fields = [f["field"] for f in producer_fields(base)]
+    template = payload.get("template", base["template"]) if isinstance(payload, dict) else None
+    known = {t["id"]: t for t in list_templates()}
+    if template not in known:
+        return 400, {"ok": False, "error": f"unknown template {template!r}"}
+    fields = [f["field"] for f in known[template]["fields"]]
     err = check_items(items, base.get("teams", {}), fields)
     if err:
         return 400, {"ok": False, "error": err}
     locked = {f: base["items"][0][f] for f in ("name", "title", "team") if f not in fields and f in base["items"][0]}
     items = [{**{k: v for k, v in it.items() if k in fields or k == "id"}, **locked} for it in items]
     job = {
-        "template": base["template"],
+        "template": template,
         "tokens": base["tokens"],  # job files share data\, so the relative token path carries over
         "items": [{"id": it["id"], "name": it.get("name", "").strip(), "title": it.get("title", "").strip(),
                    **({"team": it["team"]} if it.get("team") else {})} for it in items],

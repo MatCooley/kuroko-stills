@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kuroko Stills · Lower-third</title>
+<title>Kuroko Stills</title>
 <style>
   :root {
     --bg: #14171a; --panel: #1d2125; --line: #2e343a; --text: #e6e8ea; --dim: #9aa3ab;
@@ -32,6 +32,9 @@
   button.primary { background: var(--go); border-color: var(--go); color: #08140e; font-weight: 600; padding: 9px 22px; }
   button.primary:hover:not(:disabled) { background: #52c492; }
   button.x { padding: 5px 9px; color: var(--dim); }
+  .picker { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .picker select { min-width: 220px; }
+  .picker .note { margin: 0; }
   .actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
   .actions .grow { flex: 1; }
   .banner { margin-top: 14px; padding: 10px 12px; border-radius: 4px; border: 1px solid; display: none; white-space: pre-wrap; }
@@ -78,12 +81,17 @@
 <body>
 <header>
   <h1>Kuroko Stills</h1>
-  <span class="sub">Lower-third · <span id="brandName">loading…</span></span>
+  <span class="sub"><span id="templateName">Template</span> · <span id="brandName">loading…</span></span>
 </header>
 
 <main>
   <section>
     <h2>Items</h2>
+    <div class="picker">
+      <label for="template">Template</label>
+      <select id="template"></select>
+      <span id="lockedNote" class="note"></span>
+    </div>
     <table>
       <thead><tr id="headRow"><th>ID</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -156,7 +164,7 @@ function addRow(it = {}) {
   const del = el("button", { class: "x", type: "button", title: "Remove item", "aria-label": "Remove item", text: "✕" });
   del.addEventListener("click", () => { if ($("rows").children.length > 1) tr.remove(); });
   // Only the fields the template leaves open to producers; the rest are the designer's.
-  const cells = setup.fields.map(f => f.field === "team" ? el("td", { class: "team" }, team) : mk(f.field, f.label));
+  const cells = fields().map(f => f.field === "team" ? el("td", { class: "team" }, team) : mk(f.field, f.label));
   tr.append(el("td", { class: "id" }, id), ...cells, el("td", {}, del));
   $("rows").append(tr);
 }
@@ -171,7 +179,26 @@ function readRows() {
   });
 }
 
-function resetRows() { $("rows").replaceChildren(); setup.items.forEach(addRow); }
+function resetRows() { typed.clear(); showTemplate(setup.items); }
+
+// ---- template picker ----
+// Each template decides which fields producers fill in; values typed for a field stay with the row
+// when a template hides it, so switching back loses nothing.
+const typed = new Map();
+function template() { return setup.templates.find(t => t.id === $("template").value) || { name: "Template", fields: [] }; }
+function fields() { return template().fields; }
+function showTemplate(items) {
+  for (const it of items) typed.set(it.id, { ...(typed.get(it.id) || {}), ...it });
+  const t = template();
+  $("templateName").textContent = t.name;
+  document.title = "Kuroko Stills · " + t.name;
+  $("headRow").replaceChildren(el("th", { text: "ID" }), ...t.fields.map(f => el("th", { text: f.label })), el("th"));
+  const shown = new Set(t.fields.map(f => f.field));
+  const locked = ["name", "title", "team"].filter(f => !shown.has(f));
+  $("lockedNote").textContent = locked.length ? `Set by the template: ${locked.join(", ")}` : "";
+  $("rows").replaceChildren();
+  items.forEach(it => addRow(typed.get(it.id) || it));
+}
 
 // ---- brand panel ----
 function swatch(v) { return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? el("span", { class: "sw", style: "background:" + v }) : null; }
@@ -212,7 +239,7 @@ function renderBrand() {
 async function render() {
   banner("");
   $("render").disabled = true;
-  const res = await api("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: readRows() }) });
+  const res = await api("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: $("template").value, items: readRows() }) });
   if (!res.ok) { banner("Not started: " + res.error); $("render").disabled = false; return; }
   banner(`Started job ${res.jobId}`, "info");
   watch(res.jobId);
@@ -271,9 +298,11 @@ function showJob(rec) {
   const s = await api("/api/setup");
   if (!s.ok) { banner("Can't load the job setup: " + s.error); return; }
   setup = s;
-  $("headRow").replaceChildren(el("th", { text: "ID" }), ...setup.fields.map(f => el("th", { text: f.label })), el("th"));
+  for (const t of setup.templates) $("template").append(el("option", { value: t.id, text: `${t.name} (v${t.version})` }));
+  $("template").value = setup.templates.some(t => t.id === setup.template) ? setup.template : (setup.templates[0] || {}).id;
+  $("template").addEventListener("change", () => showTemplate(readRows()));
   renderBrand();
-  resetRows();
+  showTemplate(setup.items);
   $("addRow").addEventListener("click", () => { if ($("rows").children.length < setup.limits.maxItems) addRow(); });
   $("resetRows").addEventListener("click", resetRows);
   $("render").addEventListener("click", render);
